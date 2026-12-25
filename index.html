@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusBite — Eat, Hangout & Play on Campus</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --glass-bg: rgba(255, 255, 255, 0.62);
+      --glass-bg-strong: rgba(255, 255, 255, 0.84);
+      --glass-border: rgba(255, 255, 255, 0.82);
+      --glass-shadow: 0 12px 38px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+      background: #f5f7fb;
+      color: #0f172a;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Ambient Mesh Background */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      background: linear-gradient(145deg, #f8fafc 0%, #f1f5ff 45%, #fff8f2 100%);
+    }
+    .orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(90px);
+      opacity: 0.45;
+      animation: orbFloat 16s ease-in-out infinite alternate;
+    }
+    .orb-1 { width: 420px; height: 420px; background: #fed7aa; top: -120px; left: -100px; }
+    .orb-2 { width: 440px; height: 440px; background: #ddd6fe; bottom: -140px; right: -110px; animation-delay: -6s; }
+    .orb-3 { width: 320px; height: 320px; background: #bae6fd; top: 36%; left: 42%; opacity: 0.35; animation-delay: -10s; }
+
+    @keyframes orbFloat {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(36px, -28px) scale(1.08); }
+    }
+
+    /* Apple Glass Surfaces */
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+    }
+
+    .glass-strong {
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(30px) saturate(200%);
+      -webkit-backdrop-filter: blur(30px) saturate(200%);
+      border: 1px solid rgba(255, 255, 255, 0.94);
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.98);
+    }
+
+    .glass-pill {
+      background: rgba(255, 255, 255, 0.6);
+      backdrop-filter: blur(14px) saturate(160%);
+      -webkit-backdrop-filter: blur(14px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+
+    .glass-btn-primary {
+      background: linear-gradient(135deg, #0f172a 0%, #334155 100%);
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.18);
+    }
+    .glass-btn-accent {
+      background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(249, 115, 22, 0.28);
+    }
+    .glass-btn-fun {
+      background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%);
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(124, 58, 237, 0.26);
+    }
+
+    /* Smooth Entrance & Micro-Animations */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes gentlePulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.06); opacity: 0.9; }
+    }
+
+    .animate-fade-up {
+      opacity: 0;
+      animation: fadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .delay-1 { animation-delay: 0.06s; }
+    .delay-2 { animation-delay: 0.12s; }
+    .delay-3 { animation-delay: 0.18s; }
+    .delay-4 { animation-delay: 0.24s; }
+
+    .logo-pulse { animation: gentlePulse 4s ease-in-out infinite; }
+
+    .tile-card {
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.26s ease, border-color 0.26s ease;
+    }
+    .tile-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.1), inset 0 1px 0 rgba(255, 255, 255, 1);
+      border-color: rgba(249, 115, 22, 0.35);
+    }
+    .tile-card:active {
+      transform: scale(0.97);
+    }
+
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="pb-24">
+
+  <!-- Ambient Background -->
+  <div class="ambient-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Complete Floating Glass Header -->
+  <header class="sticky top-0 z-30 px-3 pt-3">
+    <div class="max-w-2xl mx-auto glass rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+      <button onclick="goHome()" class="flex items-center gap-3 text-left group">
+        <!-- Fun CampusBite Brand Logo -->
+        <div class="logo-pulse w-10 h-10 rounded-2xl bg-gradient-to-br from-orange-500 via-pink-500 to-violet-600 flex items-center justify-center shadow-lg shadow-orange-500/20 group-hover:rotate-6 transition-transform duration-300">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L14.2 6.8L19.5 7.5L15.6 11.1L16.6 16.3L12 13.7L7.4 16.3L8.4 11.1L4.5 7.5L9.8 6.8L12 2Z" fill="white" fill-opacity="0.96"/>
+            <path d="M8 19.2C9.2 20.3 10.6 20.8 12 20.8C13.4 20.8 14.8 20.3 16 19.2" stroke="white" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base font-extrabold tracking-tight text-slate-900 leading-none">CampusBite</h1>
+          <p id="headerSub" class="text-[11px] text-slate-500 mt-0.5 font-medium">Eat • Hangout • Play</p>
+        </div>
+      </button>
+
+      <!-- Header Right Controls -->
+      <div class="flex items-center gap-2">
+        <button onclick="goHome()" class="hidden sm:inline-flex glass-pill px-3 py-1.5 rounded-full text-xs font-semibold text-slate-700 hover:bg-white transition">
+          Colleges
+        </button>
+        <button id="adminToggleBtn" onclick="openAdminAuth()" class="glass-pill px-3 py-1.5 rounded-full text-xs font-semibold text-slate-800 hover:bg-white transition flex items-center gap-1.5">
+          <span>🔒</span> <span>Admin</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Active Admin Strip -->
+  <div id="adminBanner" class="hidden max-w-2xl mx-auto px-3 mt-2.5 animate-fade-up">
+    <div class="rounded-2xl bg-slate-900/90 backdrop-blur-xl text-white px-4 py-2.5 flex items-center justify-between shadow-lg">
+      <div class="flex items-center gap-2 text-xs font-medium">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span>Admin Mode Active</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="openAdminPanel()" class="text-[11px] bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-lg font-semibold transition">Dashboard</button>
+        <button onclick="logoutAdmin()" class="text-[11px] text-rose-300 hover:text-rose-200 font-semibold px-1.5">Exit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main View Container -->
+  <main id="appRoot" class="max-w-2xl mx-auto px-3 pt-5"></main>
+
+  <!-- Dish Review Modal -->
+  <div id="reviewModal" class="hidden fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="glass-strong w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 max-h-[90vh] flex flex-col animate-fade-up">
+      <div class="flex items-start justify-between mb-3">
+        <div>
+          <h3 id="modalDishName" class="font-bold text-base text-slate-900">Dish Name</h3>
+          <p class="text-[11px] text-slate-600">Honest reviews from students who tried it</p>
+        </div>
+        <button onclick="closeReviewModal()" class="w-8 h-8 rounded-full glass-pill flex items-center justify-center text-slate-600 text-lg hover:bg-white">&times;</button>
+      </div>
+      <div id="modalReviewsList" class="space-y-2 overflow-y-auto mb-4 flex-1 max-h-56 pr-1"></div>
+      <form onsubmit="submitReview(event)" class="space-y-2.5 border-t border-slate-900/10 pt-3">
+        <div class="flex gap-1.5 flex-wrap">
+          <button type="button" onclick="toggleTag(this)" data-tag="Must-Try" class="tag-opt text-[11px] px-2.5 py-1 rounded-full glass-pill text-slate-700 font-medium">🔥 Must-Try</button>
+          <button type="button" onclick="toggleTag(this)" data-tag="Value" class="tag-opt text-[11px] px-2.5 py-1 rounded-full glass-pill text-slate-700 font-medium">💸 Value</button>
+          <button type="button" onclick="toggleTag(this)" data-tag="Spicy" class="tag-opt text-[11px] px-2.5 py-1 rounded-full glass-pill text-slate-700 font-medium">🌶️ Spicy</button>
+          <button type="button" onclick="toggleTag(this)" data-tag="Skip It" class="tag-opt text-[11px] px-2.5 py-1 rounded-full glass-pill text-slate-700 font-medium">👎 Skip It</button>
+        </div>
+        <input id="reviewerName" type="text" placeholder="Your name / hostel (optional)" class="w-full text-xs glass-pill rounded-xl px-3 py-2 outline-none" />
+        <textarea id="reviewText" required rows="2" placeholder="How was taste, portion, or freshness?" class="w-full text-xs glass-pill rounded-xl px-3 py-2 outline-none"></textarea>
+        <div class="flex items-center justify-between gap-2">
+          <select id="reviewRating" class="text-xs glass-pill rounded-xl px-3 py-2 font-semibold outline-none">
+            <option value="5">⭐ 5 — Amazing</option>
+            <option value="4">⭐ 4 — Good</option>
+            <option value="3">⭐ 3 — Average</option>
+            <option value="2">⭐ 2 — Meh</option>
+            <option value="1">⭐ 1 — Avoid</option>
+          </select>
+          <button type="submit" class="glass-btn-accent text-xs font-semibold px-5 py-2.5 rounded-xl active:scale-95 transition">Post Review</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin PIN Modal -->
+  <div id="adminAuthModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-strong w-full max-w-xs rounded-3xl p-6 text-center animate-fade-up">
+      <div class="w-12 h-12 mx-auto rounded-2xl glass-btn-primary flex items-center justify-center text-xl mb-3">🔐</div>
+      <h3 class="text-base font-bold text-slate-900">Admin Access</h3>
+      <p class="text-[11px] text-slate-600 mt-1 mb-4">Manage colleges, canteens, menus & comments.<br><span class="text-slate-400">(Default PIN: <b>1234</b>)</span></p>
+      <form onsubmit="verifyAdminPin(event)" class="space-y-3">
+        <input id="adminPinInput" type="password" inputmode="numeric" placeholder="••••" class="w-full text-center tracking-[0.5em] text-lg font-bold glass-pill rounded-2xl py-2.5 outline-none" />
+        <div class="flex gap-2">
+          <button type="button" onclick="closeAdminAuth()" class="flex-1 glass-pill text-xs font-semibold py-2.5 rounded-xl">Cancel</button>
+          <button type="submit" class="flex-1 glass-btn-primary text-xs font-semibold py-2.5 rounded-xl">Unlock</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Full Admin Dashboard Modal -->
+  <div id="adminPanelModal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="glass-strong w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-5 max-h-[90vh] flex flex-col animate-fade-up">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">⚙️ Admin Control Center</h3>
+          <p class="text-[11px] text-slate-600">Full control over CampusBite</p>
+        </div>
+        <button onclick="closeAdminPanel()" class="w-8 h-8 rounded-full glass-pill flex items-center justify-center text-lg text-slate-600">&times;</button>
+      </div>
+      <div class="flex gap-1.5 mb-4 overflow-x-auto hide-scrollbar">
+        <button onclick="switchAdminTab('canteens')" id="atab-canteens" class="atab px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white">Canteens</button>
+        <button onclick="switchAdminTab('items')" id="atab-items" class="atab px-3 py-1.5 rounded-xl text-xs font-semibold glass-pill text-slate-700">Menu Items</button>
+        <button onclick="switchAdminTab('settings')" id="atab-settings" class="atab px-3 py-1.5 rounded-xl text-xs font-semibold glass-pill text-slate-700">Settings</button>
+      </div>
+      <div id="adminPanelBody" class="overflow-y-auto flex-1 space-y-3 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900/90 backdrop-blur-xl text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-2xl z-50"></div>
+
+  <script>
+    // ---------- DEFAULT DATA ----------
+    const DEFAULT_DATA = {
+      colleges: [
+        {
+          id: 'rama',
+          name: 'Rama Medical College',
+          short: 'Rama',
+          location: 'Hapur / Ghaziabad',
+          icon: '🏥',
+          accent: 'from-orange-400 to-rose-500',
+          tagline: 'Arcus, Food Point, CCD & Standard Cafe',
+          canteens: [
+            {
+              id: 'arcus',
+              name: 'Arcus',
+              icon: '☕',
+              crowd: 'Moderate (~10 min)',
+              hours: '8:30 AM – 10:00 PM',
+              items: [
+                { id: 'arc-coffee', name: 'Classic Cold Coffee', price: 70, veg: true, fresh: true, available: true, desc: 'Chilled creamy campus favourite.' },
+                { id: 'arc-sand', name: 'Grilled Cheese Sandwich', price: 80, veg: true, fresh: true, available: true, desc: 'Loaded veggies & melted cheese.' },
+                { id: 'arc-pasta', name: 'White Sauce Pasta', price: 120, veg: true, fresh: false, available: true, desc: 'Creamy penne with herbs & garlic bread.' }
+              ]
+            },
+            {
+              id: 'food-point',
+              name: 'Food Point',
+              icon: '🍛',
+              crowd: 'Busy (~15 min)',
+              hours: '8:00 AM – 9:30 PM',
+              items: [
+                { id: 'fp-samosa', name: 'Crispy Samosa (2 pcs)', price: 25, veg: true, fresh: true, available: true, desc: 'Hot with green & tamarind chutney.' },
+                { id: 'fp-chole', name: 'Chole Bhature', price: 60, veg: true, fresh: true, available: true, desc: 'Full lunch plate with onion & pickle.' },
+                { id: 'fp-maggie', name: 'Butter Masala Maggie', price: 45, veg: true, fresh: true, available: true, desc: 'Extra masala late-evening special.' }
+              ]
+            },
+            {
+              id: 'ccd',
+              name: 'CCD (Cafe Coffee Day)',
+              icon: '🥤',
+              crowd: 'Low (~5 min)',
+              hours: '9:00 AM – 9:00 PM',
+              items: [
+                { id: 'ccd-cap', name: 'Cappuccino', price: 130, veg: true, fresh: true, available: true, desc: 'Classic espresso with velvety foam.' },
+                { id: 'ccd-frappe', name: 'Tropical Ice Frappe', price: 150, veg: true, fresh: false, available: true, desc: 'Signature blended cold coffee.' },
+                { id: 'ccd-brownie', name: 'Sizzling Brownie', price: 140, veg: true, fresh: false, available: true, desc: 'Warm chocolate brownie.' }
+              ]
+            },
+            {
+              id: 'standard-cafe',
+              name: 'Standard Cafe',
+              icon: '🍔',
+              crowd: 'Low (~7 min)',
+              hours: '9:00 AM – 10:30 PM',
+              items: [
+                { id: 'sc-burger', name: 'Crispy Veg Burger', price: 65, veg: true, fresh: true, available: true, desc: 'Crunchy patty with house mayo.' },
+                { id: 'sc-roll', name: 'Paneer Tikka Roll', price: 90, veg: true, fresh: true, available: true, desc: 'Smoky paneer wrapped in soft paratha.' },
+                { id: 'sc-chai', name: 'Masala Chai', price: 20, veg: true, fresh: true, available: true, desc: 'Fresh ginger-cardamom tea.' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'gs',
+          name: 'G.S. Medical College',
+          short: 'G.S.',
+          location: 'Pilkhuwa, Hapur',
+          icon: '🩺',
+          accent: 'from-indigo-400 to-violet-600',
+          tagline: 'Main Canteen & Campus Express Cafe',
+          canteens: [
+            {
+              id: 'gs-main',
+              name: 'G.S. Main Canteen',
+              icon: '🍽️',
+              crowd: 'Moderate (~10 min)',
+              hours: '8:00 AM – 9:00 PM',
+              items: [
+                { id: 'gs-thali', name: 'Student Special Thali', price: 90, veg: true, fresh: true, available: true, desc: 'Dal, seasonal sabzi, 4 rotis & rice.' },
+                { id: 'gs-chai', name: 'Kulhad Chai', price: 15, veg: true, fresh: true, available: true, desc: 'Hot spiced tea in clay cup.' }
+              ]
+            },
+            {
+              id: 'gs-cafe',
+              name: 'Campus Express Cafe',
+              icon: '🥪',
+              crowd: 'Low (~5 min)',
+              hours: '9:00 AM – 10:00 PM',
+              items: [
+                { id: 'gs-maggie', name: 'Cheese Maggie', price: 50, veg: true, fresh: true, available: true, desc: 'Loaded with extra cheese.' },
+                { id: 'gs-shake', name: 'Oreo Shake', price: 70, veg: true, fresh: false, available: true, desc: 'Thick chilled Oreo shake.' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'saraswati',
+          name: 'Saraswati Medical College',
+          short: 'Saraswati',
+          location: 'Hapur / Unnao',
+          icon: '🎓',
+          accent: 'from-emerald-400 to-teal-600',
+          tagline: 'Food Court & Fresh Juice Bar',
+          canteens: [
+            {
+              id: 'sar-main',
+              name: 'Saraswati Food Court',
+              icon: '🍜',
+              crowd: 'Moderate (~10 min)',
+              hours: '8:00 AM – 9:30 PM',
+              items: [
+                { id: 'sar-dosa', name: 'Masala Dosa', price: 75, veg: true, fresh: true, available: true, desc: 'Crispy dosa with sambar & coconut chutney.' },
+                { id: 'sar-poha', name: 'Morning Poha', price: 35, veg: true, fresh: true, available: true, desc: 'Light & fresh breakfast bowl.' }
+              ]
+            },
+            {
+              id: 'sar-juice',
+              name: 'Fresh Juice & Shake Bar',
+              icon: '🧃',
+              crowd: 'Low (~3 min)',
+              hours: '8:30 AM – 8:30 PM',
+              items: [
+                { id: 'sar-banana', name: 'Banana Protein Shake', price: 60, veg: true, fresh: true, available: true, desc: 'Great post-workout refresher.' },
+                { id: 'sar-orange', name: 'Fresh Orange Juice', price: 50, veg: true, fresh: true, available: true, desc: 'No added sugar, freshly pressed.' }
+              ]
+            }
+          ]
+        }
+      ]
+    };
+
+    const DEFAULT_REVIEWS = {
+      'arc-coffee': [{ id: 'r1', user: 'Rohan (MBBS)', rating: 5, tag: 'Must-Try', text: 'Best spot at Rama to chill after postings!' }],
+      'fp-samosa': [{ id: 'r2', user: 'Ananya', rating: 5, tag: 'Value', text: 'Hot fresh batch around 4 PM is unbeatable.' }]
+    };
+
+    const DEFAULT_TALKS = [
+      { id: 't1', user: 'Kabir', time: '10m ago', text: 'Fresh samosa batch just came out at Food Point!' },
+      { id: 't2', user: 'Priya', time: '24m ago', text: 'Arcus is less crowded right now.' }
+    ];
+
+    const DEFAULT_GAMES = [
+      { id: 'g1', collegeId: 'rama', sport: 'Badminton Doubles', place: 'Hostel B Court', time: 'Today • 6:00 PM', host: 'Aman', players: 3, max: 4 },
+      { id: 'g2', collegeId: 'rama', sport: 'BGMI Classic Squad', place: 'Room 204 / Online', time: 'Tonight • 10:00 PM', host: 'Vikas', players: 2, max: 4 },
+      { id: 'g3', collegeId: 'gs', sport: 'Evening Cricket', place: 'Main Ground', time: 'Today • 5:30 PM', host: 'Siddharth', players: 8, max: 14 },
+      { id: 'g4', collegeId: 'saraswati', sport: 'Chess Rapid Match', place: 'Common Room', time: 'Today • 7:00 PM', host: 'Neha', players: 1, max: 2 }
+    ];
+
+    // ---------- STATE ----------
+    let db = JSON.parse(localStorage.getItem('cb3_db')) || structuredClone(DEFAULT_DATA);
+    let reviews = JSON.parse(localStorage.getItem('cb3_reviews')) || structuredClone(DEFAULT_REVIEWS);
+    let talks = JSON.parse(localStorage.getItem('cb3_talks')) || structuredClone(DEFAULT_TALKS);
+    let games = JSON.parse(localStorage.getItem('cb3_games')) || structuredClone(DEFAULT_GAMES);
+    let adminPin = localStorage.getItem('cb3_pin') || '1234';
+    let isAdmin = sessionStorage.getItem('cb3_isAdmin') === 'true';
+
+    let view = 'home';
+    let selectedCollegeId = null;
+    let selectedCanteenId = null;
+    let collegeSearchQuery = '';
+    let activeFilter = 'all';
+    let activeDishId = null;
+    let selectedTag = '';
+    let activeAdminTab = 'canteens';
+
+    function saveAll() {
+      localStorage.setItem('cb3_db', JSON.stringify(db));
+      localStorage.setItem('cb3_reviews', JSON.stringify(reviews));
+      localStorage.setItem('cb3_talks', JSON.stringify(talks));
+      localStorage.setItem('cb3_games', JSON.stringify(games));
+    }
+
+    function getCollege() { return db.colleges.find(c => c.id === selectedCollegeId); }
+    function getCanteen() { return getCollege()?.canteens.find(cn => cn.id === selectedCanteenId); }
+
+    // ---------- NAVIGATION ----------
+    function goHome() { view = 'home'; selectedCollegeId = null; selectedCanteenId = null; render(); }
+    function pickCollege(id) { selectedCollegeId = id; view = 'hub'; render(); }
+    function goHub() { view = 'hub'; selectedCanteenId = null; render(); }
+    function goCanteens() { view = 'canteens'; selectedCanteenId = null; render(); }
+    function pickCanteen(id) { selectedCanteenId = id; view = 'mode'; render(); }
+    function goDine() { view = 'menu'; activeFilter = 'all'; render(); }
+    function goDelivery() { view = 'delivery'; render(); }
+    function goFun() { view = 'fun'; render(); }
+    function goImposter() { view = 'imposter'; render(); }
+
+    function handleCollegeSearch(val) {
+      collegeSearchQuery = val;
+      renderCollegeGrid();
+    }
+
+    function renderCollegeGrid() {
+      const grid = document.getElementById('collegeGrid');
+      if (!grid) return;
+      const q = collegeSearchQuery.trim().toLowerCase();
+      const filtered = db.colleges.filter(c =>
+        c.name.toLowerCase().includes(q) ||
+        c.location.toLowerCase().includes(q) ||
+        c.tagline.toLowerCase().includes(q)
+      );
+
+      if (!filtered.length) {
+        grid.innerHTML = `
+          <div class="col-span-2 glass rounded-3xl p-8 text-center animate-fade-up">
+            <div class="text-3xl mb-2">🔍</div>
+            <p class="text-sm font-bold text-slate-800">No college found</p>
+            <p class="text-xs text-slate-500 mt-1">Try searching "Rama", "G.S.", or "Saraswati".</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((c, idx) => `
+        <button onclick="pickCollege('${c.id}')"
+          class="tile-card glass rounded-3xl p-5 text-left flex flex-col justify-between min-h-[170px] animate-fade-up delay-${(idx % 4) + 1}">
+          <div class="flex items-start justify-between gap-2 w-full">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${c.accent || 'from-orange-400 to-rose-500'} flex items-center justify-center text-2xl shadow-md">
+              ${c.icon}
+            </div>
+            <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-white/75 text-slate-600 border border-white">
+              ${c.canteens.length} spots
+            </span>
+          </div>
+          <div class="mt-4">
+            <h3 class="text-sm font-extrabold text-slate-900 leading-snug">${c.name}</h3>
+            <p class="text-[11px] text-slate-500 mt-1 line-clamp-1">📍 ${c.location}</p>
+          </div>
+          <div class="mt-3 pt-2.5 border-t border-slate-900/5 flex items-center justify-between text-[11px] font-bold text-orange-600">
+            <span>Explore campus</span>
+            <span>→</span>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    // ---------- RENDER ----------
+    function render() {
+      syncAdminUI();
+      const root = document.getElementById('appRoot');
+      const sub = document.getElementById('headerSub');
+      const college = getCollege();
+      const canteen = getCanteen();
+
+      if (view === 'home') {
+        sub.textContent = 'Eat • Hangout • Play';
+        root.innerHTML = `
+          <!-- Purpose Section Directly Below Header -->
+          <section class="glass rounded-3xl p-6 sm:p-7 text-center mb-5 animate-fade-up">
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold bg-orange-500/12 text-orange-700 border border-orange-500/20 px-3 py-1 rounded-full mb-3">
+              ✨ Your All-in-One Campus Companion
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
+              Discover Food, Reviews & Fun on Your Campus
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-2.5 max-w-md mx-auto leading-relaxed">
+              Scan tables, check live canteen menus, read honest student reviews before you order, and join nearby games with friends—all in one clean app.
+            </p>
+
+            <!-- Search Bar for Colleges -->
+            <div class="mt-5 relative max-w-md mx-auto">
+              <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
+              <input
+                type="text"
+                value="${collegeSearchQuery}"
+                oninput="handleCollegeSearch(this.value)"
+                placeholder="Search your college (e.g. Rama, G.S., Saraswati)..."
+                class="w-full glass-pill rounded-2xl pl-11 pr-4 py-3 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-orange-400/50 transition"
+              />
+            </div>
+          </section>
+
+          <!-- Section Label -->
+          <div class="flex items-center justify-between px-1 mb-3 animate-fade-up delay-1">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Choose Your College</h3>
+            <span class="text-[11px] font-medium text-slate-400">${db.colleges.length} campuses live</span>
+          </div>
+
+          <!-- Tile Grid for Colleges -->
+          <div id="collegeGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+        `;
+        renderCollegeGrid();
+
+      } else if (view === 'hub') {
+        sub.textContent = college.name;
+        root.innerHTML = `
+          ${backBtn('goHome()', 'All Colleges')}
+          <div class="glass rounded-3xl p-5 mb-4 animate-fade-up">
+            <div class="flex items-center gap-3.5">
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${college.accent || 'from-orange-400 to-rose-500'} flex items-center justify-center text-3xl shadow-md">${college.icon}</div>
+              <div>
+                <h2 class="text-lg font-extrabold text-slate-900">${college.name}</h2>
+                <p class="text-xs text-slate-600 mt-0.5">What do you feel like doing right now?</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <button onclick="goCanteens()" class="tile-card glass rounded-3xl p-6 text-left flex flex-col justify-between min-h-[180px] animate-fade-up delay-1">
+              <div class="w-14 h-14 rounded-2xl glass-btn-accent flex items-center justify-center text-3xl">🍔</div>
+              <div class="mt-4">
+                <h3 class="text-base font-extrabold text-slate-900">Explore Canteens</h3>
+                <p class="text-xs text-slate-600 mt-1">Browse ${college.canteens.length} canteens, live menus & honest reviews.</p>
+              </div>
+              <div class="mt-3 text-xs font-bold text-orange-600">Open Canteens →</div>
+            </button>
+
+            <button onclick="goFun()" class="tile-card glass rounded-3xl p-6 text-left flex flex-col justify-between min-h-[180px] animate-fade-up delay-2">
+              <div class="w-14 h-14 rounded-2xl glass-btn-fun flex items-center justify-center text-3xl">🎮</div>
+              <div class="mt-4">
+                <h3 class="text-base font-extrabold text-slate-900">Let's Fun</h3>
+                <p class="text-xs text-slate-600 mt-1">Play IMPOSTER! on one phone or join nearby campus games.</p>
+              </div>
+              <div class="mt-3 text-xs font-bold text-violet-600">Play Now →</div>
+            </button>
+          </div>
+        `;
+
+      } else if (view === 'canteens') {
+        sub.textContent = `${college.short} • Canteens`;
+        root.innerHTML = `
+          ${backBtn('goHub()', college.short)}
+          <div class="mb-3 px-1 animate-fade-up">
+            <h2 class="text-lg font-extrabold text-slate-900">Explore Canteens</h2>
+            <p class="text-xs text-slate-500">Pick a spot at ${college.name}</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            ${college.canteens.map((cn, idx) => `
+              <button onclick="pickCanteen('${cn.id}')" class="tile-card glass rounded-3xl p-5 text-left flex flex-col justify-between animate-fade-up delay-${(idx%4)+1}">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="w-12 h-12 rounded-2xl bg-white/85 flex items-center justify-center text-2xl shadow-sm">${cn.icon}</div>
+                  <span class="text-[10px] font-semibold bg-emerald-500/15 text-emerald-800 px-2.5 py-1 rounded-full">${cn.crowd}</span>
+                </div>
+                <div class="mt-4">
+                  <h3 class="text-sm font-extrabold text-slate-900">${cn.name}</h3>
+                  <p class="text-[11px] text-slate-500 mt-1">🕒 ${cn.hours} • ${cn.items.length} items</p>
+                </div>
+                <div class="mt-3 pt-2 border-t border-slate-900/5 text-[11px] font-bold text-orange-600 flex justify-between">
+                  <span>View options</span><span>→</span>
+                </div>
+              </button>
+            `).join('')}
+          </div>
+        `;
+
+      } else if (view === 'mode') {
+        sub.textContent = `${canteen.name}`;
+        root.innerHTML = `
+          ${backBtn('goCanteens()', 'Canteens')}
+          <div class="glass rounded-3xl p-6 mb-4 text-center animate-fade-up">
+            <div class="text-4xl mb-2">${canteen.icon}</div>
+            <h2 class="text-xl font-extrabold text-slate-900">${canteen.name}</h2>
+            <p class="text-xs text-slate-500 mt-1">🕒 ${canteen.hours} • ${canteen.crowd}</p>
+          </div>
+          <div class="grid grid-cols-2 gap-3.5">
+            <button onclick="goDine()" class="tile-card glass rounded-3xl p-6 text-center flex flex-col items-center gap-2.5 animate-fade-up delay-1">
+              <div class="w-14 h-14 rounded-2xl glass-btn-accent flex items-center justify-center text-2xl">🍽️</div>
+              <h3 class="text-sm font-extrabold text-slate-900">Dine In</h3>
+              <p class="text-[11px] text-slate-500">Live menu & reviews</p>
+            </button>
+            <button onclick="goDelivery()" class="tile-card glass rounded-3xl p-6 text-center flex flex-col items-center gap-2.5 animate-fade-up delay-2">
+              <div class="w-14 h-14 rounded-2xl glass-btn-primary flex items-center justify-center text-2xl">🛵</div>
+              <h3 class="text-sm font-extrabold text-slate-900">Delivery</h3>
+              <p class="text-[11px] text-slate-500">Hostel drop slots</p>
+            </button>
+          </div>
+        `;
+
+      } else if (view === 'delivery') {
+        sub.textContent = `${canteen.name} • Delivery`;
+        root.innerHTML = `
+          ${backBtn(`pickCanteen('${canteen.id}')`, canteen.name)}
+          <div class="glass rounded-3xl p-6 text-center space-y-3 animate-fade-up">
+            <div class="w-16 h-16 mx-auto rounded-3xl glass-btn-primary flex items-center justify-center text-3xl">🛵</div>
+            <h2 class="text-lg font-extrabold text-slate-900">Hostel Delivery Coming Soon</h2>
+            <p class="text-xs text-slate-600 leading-relaxed max-w-sm mx-auto">
+              Batch deliveries from <b>${canteen.name}</b> to hostel blocks will launch soon with student runners.
+            </p>
+            <button onclick="goDine()" class="w-full max-w-xs mx-auto block glass-btn-accent text-xs font-bold py-3 rounded-2xl transition active:scale-95">View Menu Instead →</button>
+          </div>
+        `;
+
+      } else if (view === 'menu') {
+        sub.textContent = `${canteen.name} • Menu`;
+        const filtered = canteen.items.filter(item => {
+          if (activeFilter === 'under50') return item.price <= 50;
+          if (activeFilter === 'fresh') return item.fresh;
+          return true;
+        });
+
+        root.innerHTML = `
+          ${backBtn(`pickCanteen('${canteen.id}')`, canteen.name)}
+          <div class="glass rounded-3xl p-4 mb-3 flex items-center justify-between animate-fade-up">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900">${canteen.icon} ${canteen.name} Menu</h2>
+              <p class="text-[11px] text-slate-500">🕒 ${canteen.hours} • Dine In</p>
+            </div>
+            <span class="text-[10px] font-semibold bg-emerald-500/15 text-emerald-800 px-2.5 py-1 rounded-full">${canteen.crowd}</span>
+          </div>
+
+          <div class="flex gap-2 mb-3 overflow-x-auto hide-scrollbar animate-fade-up delay-1">
+            ${[['all','All Items'],['under50','Under ₹50'],['fresh','🔥 Fresh Batch']].map(([id, label]) => `
+              <button onclick="activeFilter='${id}'; render();" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${activeFilter===id ? 'bg-slate-900 text-white shadow' : 'glass-pill text-slate-700 hover:bg-white'}">${label}</button>
+            `).join('')}
+          </div>
+
+          <div class="space-y-3">
+            ${filtered.map((item, idx) => {
+              const itemReviews = reviews[item.id] || [];
+              const avg = itemReviews.length ? (itemReviews.reduce((a,b)=>a+Number(b.rating),0)/itemReviews.length).toFixed(1) : 'New';
+              return `
+                <div class="glass tile-card rounded-3xl p-4 animate-fade-up delay-${(idx%4)+1} ${!item.available ? 'opacity-60' : ''}">
+                  <div class="flex items-start justify-between gap-3">
+                    <div>
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="w-2.5 h-2.5 rounded-sm border border-emerald-600 flex items-center justify-center"><span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span></span>
+                        <h3 class="text-sm font-bold text-slate-900">${item.name}</h3>
+                        ${item.fresh && item.available ? '<span class="text-[10px] bg-orange-500/15 text-orange-700 font-semibold px-2 py-0.5 rounded-full">🔥 Fresh</span>' : ''}
+                        ${!item.available ? '<span class="text-[10px] bg-rose-500/15 text-rose-700 font-semibold px-2 py-0.5 rounded-full">Sold Out</span>' : ''}
+                      </div>
+                      <p class="text-xs text-slate-600 mt-1">${item.desc || ''}</p>
+                    </div>
+                    <div class="text-right shrink-0">
+                      <div class="text-base font-bold text-slate-900">₹${item.price}</div>
+                      <div class="text-[11px] font-semibold text-amber-600">⭐ ${avg} (${itemReviews.length})</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between pt-2.5 mt-2.5 border-t border-slate-900/5">
+                    <span class="text-[11px] text-slate-500 truncate max-w-[65%]">${itemReviews[0] ? `"${itemReviews[0].text}"` : 'No reviews yet'}</span>
+                    <button onclick="openReviewModal('${item.id}', '${escapeAttr(item.name)}')" class="text-xs font-semibold text-orange-600 hover:underline">Reviews →</button>
+                  </div>
+                  ${isAdmin ? `
+                    <div class="mt-2 pt-2 border-t border-slate-900/5 flex gap-1.5">
+                      <button onclick="toggleItemFlag('${item.id}','available')" class="text-[10px] font-semibold px-2 py-1 rounded-lg bg-slate-900/10">${item.available ? 'Sold Out' : 'Available'}</button>
+                      <button onclick="toggleItemFlag('${item.id}','fresh')" class="text-[10px] font-semibold px-2 py-1 rounded-lg bg-orange-500/15 text-orange-800">${item.fresh ? 'Unmark Fresh' : 'Mark Fresh'}</button>
+                      <button onclick="deleteItem('${item.id}')" class="text-[10px] font-semibold px-2 py-1 rounded-lg bg-rose-500/15 text-rose-700 ml-auto">🗑 Delete</button>
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('') || `<div class="glass rounded-3xl p-6 text-center text-xs text-slate-600">No items match this filter.</div>`}
+          </div>
+
+          <section class="mt-6 glass rounded-3xl p-4 animate-fade-up">
+            <h3 class="text-sm font-bold text-slate-900 mb-2">💬 Campus Food Talk</h3>
+            <div class="space-y-2 max-h-52 overflow-y-auto mb-3">
+              ${talks.map(t => `
+                <div class="glass-pill rounded-2xl p-2.5 text-xs flex justify-between items-start gap-2">
+                  <div><span class="font-bold">${t.user}</span> <span class="text-slate-400">• ${t.time}</span><p class="mt-0.5 text-slate-700">${t.text}</p></div>
+                  ${isAdmin ? `<button onclick="deleteTalk('${t.id}')" class="text-[10px] bg-rose-500/15 text-rose-700 px-2 py-1 rounded-lg font-semibold">Delete</button>` : ''}
+                </div>
+              `).join('')}
+            </div>
+            <form onsubmit="addTalk(event)" class="flex gap-2">
+              <input id="talkInput" required placeholder="Ask or share about food..." class="flex-1 text-xs glass-pill rounded-xl px-3 py-2 outline-none" />
+              <button class="glass-btn-accent text-xs font-semibold px-4 rounded-xl">Post</button>
+            </form>
+          </section>
+        `;
+
+      } else if (view === 'fun') {
+        sub.textContent = `${college.short} • Let's Fun`;
+        const collegeGames = games.filter(g => g.collegeId === college.id);
+        root.innerHTML = `
+          ${backBtn('goHub()', college.short)}
+          <div class="glass rounded-3xl p-5 mb-4 animate-fade-up">
+            <h2 class="text-lg font-extrabold text-slate-900">🎮 Let's Fun — Play & Hangout</h2>
+            <p class="text-xs text-slate-600 mt-0.5">Play right now on one phone or join nearby campus games at ${college.name}.</p>
+          </div>
+
+          <!-- Playable IMPOSTER! Card -->
+          <button onclick="goImposter()" class="w-full tile-card rounded-3xl p-4 mb-4 flex items-center gap-4 text-left border border-violet-500/30 bg-gradient-to-r from-violet-950/90 via-slate-900/90 to-rose-950/90 text-white shadow-xl animate-fade-up delay-1">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-rose-500 to-violet-600 flex items-center justify-center text-2xl font-black shadow-lg shrink-0">?</div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300 border border-emerald-400/30">Play Now</span>
+                <span class="text-[10px] text-slate-300">3–12 Players</span>
+              </div>
+              <h3 class="text-base font-black tracking-tight mt-1">IMPOSTER! Party Game</h3>
+              <p class="text-[11px] text-slate-300 truncate">Pass & Play on 1 phone • Find the bluffing spy!</p>
+            </div>
+            <span class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-white font-bold shrink-0">→</span>
+          </button>
+
+          <form onsubmit="addGame(event)" class="glass rounded-3xl p-4 mb-4 space-y-2.5 animate-fade-up delay-2">
+            <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wide">+ Host a Game / Match</h3>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="gSport" required placeholder="Game (e.g. Badminton, BGMI)" class="text-xs glass-pill rounded-xl px-3 py-2 outline-none" />
+              <input id="gPlace" required placeholder="Place (e.g. Hostel Court)" class="text-xs glass-pill rounded-xl px-3 py-2 outline-none" />
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <input id="gTime" required placeholder="Time (e.g. 6 PM)" class="text-xs glass-pill rounded-xl px-3 py-2 outline-none" />
+              <input id="gHost" required placeholder="Your Name" class="text-xs glass-pill rounded-xl px-3 py-2 outline-none" />
+              <input id="gMax" type="number" min="2" value="4" class="text-xs glass-pill rounded-xl px-3 py-2 outline-none" />
+            </div>
+            <button type="submit" class="w-full glass-btn-fun text-xs font-bold py-2.5 rounded-2xl">Post Game Lobby</button>
+          </form>
+
+          <div class="space-y-3">
+            ${collegeGames.map((g, idx) => {
+              const full = g.players >= g.max;
+              return `
+                <div class="glass tile-card rounded-3xl p-4 flex items-center justify-between gap-3 animate-fade-up delay-${(idx%4)+1}">
+                  <div>
+                    <h4 class="text-sm font-bold text-slate-900">${g.sport}</h4>
+                    <p class="text-[11px] text-slate-600 mt-0.5">📍 ${g.place} • 🕒 ${g.time}</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Host: <b>${g.host}</b> • ${g.players}/${g.max} joined</p>
+                  </div>
+                  <div class="flex flex-col gap-1.5 items-end shrink-0">
+                    <button onclick="joinGame('${g.id}')" ${full ? 'disabled' : ''} class="px-4 py-2 rounded-xl text-xs font-bold ${full ? 'glass-pill text-slate-400' : 'glass-btn-fun'}">${full ? 'Full' : 'Join +'}</button>
+                    ${isAdmin ? `<button onclick="deleteGame('${g.id}')" class="text-[10px] text-rose-600 font-semibold">Delete</button>` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('') || `<div class="glass rounded-3xl p-6 text-center text-xs text-slate-600">No games posted yet — host the first one!</div>`}
+          </div>
+        `;
+
+      } else if (view === 'imposter') {
+        sub.textContent = `${college.short} • IMPOSTER!`;
+        root.innerHTML = `
+          <div class="flex items-center justify-between mb-3 animate-fade-up">
+            ${backBtn('goFun()', "Let's Fun")}
+            <a href="imposter.html" target="_blank" class="glass-pill px-3 py-1.5 rounded-full text-[11px] font-semibold text-slate-700 mb-3 hover:bg-white">Open Fullscreen ↗</a>
+          </div>
+          <div class="rounded-3xl overflow-hidden shadow-2xl border border-white/20 bg-[#09090f] animate-fade-up delay-1">
+            <iframe src="imposter.html" title="IMPOSTER! Party Game" class="w-full h-[78dvh] min-h-[620px] border-0" allow="autoplay"></iframe>
+          </div>
+        `;
+      }
+    }
+
+    function backBtn(action, label) {
+      return `<button onclick="${action}" class="glass-pill px-3 py-1.5 rounded-full text-xs font-semibold text-slate-700 mb-3 inline-flex items-center gap-1 hover:bg-white transition">← Back to ${label}</button>`;
+    }
+
+    // ---------- ACTIONS ----------
+    function addGame(e) {
+      e.preventDefault();
+      games.unshift({
+        id: 'g' + Date.now(),
+        collegeId: selectedCollegeId,
+        sport: document.getElementById('gSport').value.trim(),
+        place: document.getElementById('gPlace').value.trim(),
+        time: document.getElementById('gTime').value.trim(),
+        host: document.getElementById('gHost').value.trim(),
+        players: 1,
+        max: Number(document.getElementById('gMax').value) || 4
+      });
+      saveAll(); render(); showToast('Game lobby posted!');
+    }
+    function joinGame(id) {
+      const g = games.find(x => x.id === id);
+      if (!g || g.players >= g.max) return;
+      g.players += 1; saveAll(); render(); showToast(`Joined ${g.sport}!`);
+    }
+    function deleteGame(id) {
+      games = games.filter(g => g.id !== id); saveAll(); render(); showToast('Game lobby deleted.');
+    }
+
+    function openReviewModal(dishId, dishName) {
+      activeDishId = dishId; selectedTag = '';
+      document.getElementById('modalDishName').textContent = dishName;
+      document.querySelectorAll('.tag-opt').forEach(b => b.classList.remove('bg-orange-500/20', 'border-orange-500', 'text-orange-800'));
+      renderModalReviews();
+      document.getElementById('reviewModal').classList.remove('hidden');
+    }
+    function closeReviewModal() { document.getElementById('reviewModal').classList.add('hidden'); }
+    function renderModalReviews() {
+      const list = document.getElementById('modalReviewsList');
+      const itemReviews = reviews[activeDishId] || [];
+      list.innerHTML = itemReviews.length ? itemReviews.map(r => `
+        <div class="glass-pill rounded-2xl p-3 text-xs">
+          <div class="flex justify-between mb-1">
+            <span class="font-bold">${r.user}</span>
+            <div class="flex items-center gap-2">
+              <span class="text-amber-600 font-bold">⭐ ${r.rating}</span>
+              ${isAdmin ? `<button onclick="deleteReview('${activeDishId}','${r.id}')" class="text-[10px] text-rose-600 bg-rose-500/15 px-1.5 py-0.5 rounded font-semibold">Delete</button>` : ''}
+            </div>
+          </div>
+          ${r.tag ? `<span class="inline-block text-[10px] bg-orange-500/15 text-orange-800 font-semibold px-2 py-0.5 rounded-full mb-1">${r.tag}</span>` : ''}
+          <p class="text-slate-700">${r.text}</p>
+        </div>
+      `).join('') : `<p class="text-xs text-slate-500 py-3">No reviews yet.</p>`;
+    }
+    function toggleTag(btn) {
+      selectedTag = selectedTag === btn.dataset.tag ? '' : btn.dataset.tag;
+      document.querySelectorAll('.tag-opt').forEach(b => {
+        b.classList.toggle('bg-orange-500/20', b.dataset.tag === selectedTag);
+        b.classList.toggle('border-orange-500', b.dataset.tag === selectedTag);
+        b.classList.toggle('text-orange-800', b.dataset.tag === selectedTag);
+      });
+    }
+    function submitReview(e) {
+      e.preventDefault();
+      if (!reviews[activeDishId]) reviews[activeDishId] = [];
+      reviews[activeDishId].unshift({
+        id: 'r' + Date.now(),
+        user: document.getElementById('reviewerName').value.trim() || 'Student',
+        rating: Number(document.getElementById('reviewRating').value),
+        tag: selectedTag,
+        text: document.getElementById('reviewText').value.trim()
+      });
+      saveAll(); document.getElementById('reviewText').value = '';
+      renderModalReviews(); render(); showToast('Review posted!');
+    }
+    function addTalk(e) {
+      e.preventDefault();
+      const input = document.getElementById('talkInput');
+      talks.unshift({ id: 't' + Date.now(), user: 'Student', time: 'Just now', text: input.value.trim() });
+      saveAll(); input.value = ''; render();
+    }
+    function deleteReview(dishId, rId) {
+      reviews[dishId] = (reviews[dishId] || []).filter(r => r.id !== rId);
+      saveAll(); renderModalReviews(); render(); showToast('Review deleted.');
+    }
+    function deleteTalk(tId) {
+      talks = talks.filter(t => t.id !== tId); saveAll(); render(); showToast('Comment deleted.');
+    }
+    function toggleItemFlag(itemId, flag) {
+      const item = getCanteen()?.items.find(i => i.id === itemId);
+      if (!item) return;
+      item[flag] = !item[flag]; saveAll(); render();
+    }
+    function deleteItem(itemId) {
+      const c = getCanteen();
+      if (!c) return;
+      c.items = c.items.filter(i => i.id !== itemId); saveAll(); render(); showToast('Item deleted.');
+    }
+
+    // ---------- ADMIN ----------
+    function syncAdminUI() {
+      document.getElementById('adminBanner').classList.toggle('hidden', !isAdmin);
+      document.getElementById('adminToggleBtn').innerHTML = isAdmin ? '<span>⚡</span><span>Admin ON</span>' : '<span>🔒</span><span>Admin</span>';
+    }
+    function openAdminAuth() {
+      if (isAdmin) { openAdminPanel(); return; }
+      document.getElementById('adminPinInput').value = '';
+      document.getElementById('adminAuthModal').classList.remove('hidden');
+    }
+    function closeAdminAuth() { document.getElementById('adminAuthModal').classList.add('hidden'); }
+    function verifyAdminPin(e) {
+      e.preventDefault();
+      if (document.getElementById('adminPinInput').value.trim() === adminPin) {
+        isAdmin = true; sessionStorage.setItem('cb3_isAdmin', 'true');
+        closeAdminAuth(); render(); showToast('Admin Mode Unlocked!');
+      } else { showToast('Incorrect PIN'); }
+    }
+    function logoutAdmin() {
+      isAdmin = false; sessionStorage.setItem('cb3_isAdmin', 'false'); render(); showToast('Exited Admin Mode');
+    }
+    function openAdminPanel() {
+      document.getElementById('adminPanelModal').classList.remove('hidden');
+      switchAdminTab(activeAdminTab);
+    }
+    function closeAdminPanel() { document.getElementById('adminPanelModal').classList.add('hidden'); }
+    function switchAdminTab(tab) {
+      activeAdminTab = tab;
+      document.querySelectorAll('.atab').forEach(b => b.className = 'atab px-3 py-1.5 rounded-xl text-xs font-semibold glass-pill text-slate-700');
+      document.getElementById('atab-' + tab).className = 'atab px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white';
+      const body = document.getElementById('adminPanelBody');
+
+      if (tab === 'canteens') {
+        body.innerHTML = `
+          <form onsubmit="adminAddCanteen(event)" class="glass-pill rounded-2xl p-3 space-y-2">
+            <h4 class="text-xs font-bold">Add Canteen to a College</h4>
+            <select id="acCollege" class="w-full text-xs rounded-xl bg-white/80 px-3 py-2">
+              ${db.colleges.map(c => `<option value="${c.id}">${c.name}</option>`).join('')}
+            </select>
+            <div class="grid grid-cols-4 gap-2">
+              <input id="acIcon" value="🍽️" class="text-center text-xs rounded-xl bg-white/80 px-2 py-2" />
+              <input id="acName" required placeholder="Canteen name" class="col-span-3 text-xs rounded-xl bg-white/80 px-3 py-2" />
+            </div>
+            <button class="w-full glass-btn-primary text-xs font-semibold py-2 rounded-xl">+ Add Canteen</button>
+          </form>
+        `;
+      } else if (tab === 'items') {
+        body.innerHTML = `
+          <form onsubmit="adminAddItem(event)" class="glass-pill rounded-2xl p-3 space-y-2">
+            <h4 class="text-xs font-bold">Add Menu Item</h4>
+            <select id="aiTarget" class="w-full text-xs rounded-xl bg-white/80 px-3 py-2">
+              ${db.colleges.flatMap(c => c.canteens.map(cn => `<option value="${c.id}|${cn.id}">${c.short} → ${cn.name}</option>`)).join('')}
+            </select>
+            <div class="grid grid-cols-3 gap-2">
+              <input id="aiName" required placeholder="Dish name" class="col-span-2 text-xs rounded-xl bg-white/80 px-3 py-2" />
+              <input id="aiPrice" required type="number" placeholder="₹" class="text-xs rounded-xl bg-white/80 px-3 py-2" />
+            </div>
+            <input id="aiDesc" placeholder="Description" class="w-full text-xs rounded-xl bg-white/80 px-3 py-2" />
+            <button class="w-full glass-btn-accent text-xs font-semibold py-2 rounded-xl">+ Add Item</button>
+          </form>
+        `;
+      } else {
+        body.innerHTML = `
+          <form onsubmit="adminChangePin(event)" class="glass-pill rounded-2xl p-3 space-y-2">
+            <h4 class="text-xs font-bold">Change Admin PIN</h4>
+            <div class="flex gap-2">
+              <input id="newPinInput" type="password" required minlength="4" placeholder="New PIN" class="flex-1 text-xs rounded-xl bg-white/80 px-3 py-2" />
+              <button class="glass-btn-primary text-xs font-semibold px-4 rounded-xl">Save</button>
+            </div>
+          </form>
+          <button onclick="localStorage.clear(); location.reload();" class="w-full glass-pill text-rose-700 font-semibold text-xs py-2.5 rounded-2xl">Reset All Demo Data</button>
+        `;
+      }
+    }
+    function adminAddCanteen(e) {
+      e.preventDefault();
+      const col = db.colleges.find(c => c.id === document.getElementById('acCollege').value);
+      col.canteens.push({
+        id: 'cn-' + Date.now(),
+        name: document.getElementById('acName').value.trim(),
+        icon: document.getElementById('acIcon').value.trim() || '🍽️',
+        crowd: 'Open Now',
+        hours: '9:00 AM – 9:00 PM',
+        items: []
+      });
+      saveAll(); render(); e.target.reset(); showToast('Canteen added!');
+    }
+    function adminAddItem(e) {
+      e.preventDefault();
+      const [colId, cnId] = document.getElementById('aiTarget').value.split('|');
+      const cn = db.colleges.find(c => c.id === colId)?.canteens.find(x => x.id === cnId);
+      if (!cn) return;
+      cn.items.unshift({
+        id: 'it-' + Date.now(),
+        name: document.getElementById('aiName').value.trim(),
+        price: Number(document.getElementById('aiPrice').value),
+        desc: document.getElementById('aiDesc').value.trim(),
+        veg: true,
+        fresh: true,
+        available: true
+      });
+      saveAll(); render(); e.target.reset(); showToast('Menu item added!');
+    }
+    function adminChangePin(e) {
+      e.preventDefault();
+      adminPin = document.getElementById('newPinInput').value.trim();
+      localStorage.setItem('cb3_pin', adminPin);
+      e.target.reset(); showToast('Admin PIN updated!');
+    }
+
+    function escapeAttr(str) { return String(str).replace(/'/g, "\\'"); }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    render();
+  </script>
+</body>
+</html>
